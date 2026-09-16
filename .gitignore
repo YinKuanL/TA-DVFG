@@ -31,3 +31,10 @@ artifacts/regenerated/
 *.fdb_latexmk
 *.out
 *.synctex.gz
+
+# Compiled paper products; figure PDFs under figures/ remain trackable.
+/paper/source/main.pdf
+/paper/source/supplementary.pdf
+/paper/source/ReproducibilityChecklist.pdf
+/paper/iclr2027/main.pdf
+/paper/iclr2027/supplementary.pdf

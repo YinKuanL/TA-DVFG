@@ -69,6 +69,8 @@ Full experiment instructions are separated into no-rerun, lightweight, and full-
 
 | Path | Contents |
 |---|---|
+| `paper/source/` | Canonical AAAI-era main paper, supplement, bibliography, template files, and self-contained historical paper assets |
+| `figures/` | Canonical ten-figure paper asset set with stable venue-independent filenames |
 | `core/`, `main experiment/` | Preserved HGB engine and core TA-DVFG implementation |
 | `models/` | MovieLens party predictors |
 | `experiments/` | HGB, MovieLens, scaling, sensitivity, alignment, and analysis runners |
@@ -78,6 +80,11 @@ Full experiment instructions are separated into no-rerun, lightweight, and full-
 | `results/figures/` | Curated manuscript-aligned README figures |
 | `docs/` | Supplement map, code crosswalk, provenance, and package reports |
 | `tests/`, `scripts/` | Verification, smoke tests, package checks, and regeneration utilities |
+
+Reproducibility entry points are documented in [`REPRODUCE.md`](REPRODUCE.md).
+The paper-to-code and result provenance maps live in
+[`docs/PAPER_CODE_CROSSWALK.md`](docs/PAPER_CODE_CROSSWALK.md) and
+[`docs/RESULT_PROVENANCE.md`](docs/RESULT_PROVENANCE.md).
 
 ## Result Provenance
 
