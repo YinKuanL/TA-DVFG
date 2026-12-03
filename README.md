@@ -1,130 +1,75 @@
 # TA-DVFG
 
-TA-DVFG learns a sparse party-to-party prediction topology and a topology-aware readout over
-independently trained local predictors. The repository contains the HGB and
-MovieLens experiment implementations, cached-output analyses, mechanism audits,
-statistical reporting, and the canonical AAAI paper sources.
+**Collaboration without Representation Alignment: Sparse Prediction Topology Learning for Vertical Graph Views**
 
-TA-DVFG is an **inference-stage topology/readout mechanism**. It does not align
-or fuse private hidden representations and the selector does not back-propagate
-into independently trained local predictors.
+Yin-Kuan Liang (Durham University), Yan Gao (University of Cambridge), Yang Long (Durham University)  
+Accepted at AAAI 2027 (Main Technical Track).
 
-## Information and privacy boundaries
+[Reproduction guide](REPRODUCE.md) · [Experimental evidence](artifacts/published/README.md) · [Method](main%20experiment/ta_dvfg_hgb_reliability.py) · [Citation](#citation)
 
-Parties exchange task-level prediction vectors. Hidden states are not required.
-Active topology selection is centralized at a low-frequency evaluator using
-held-out validation predictions. Deployment consensus is sparse peer-to-peer
-over the selected links. An active readout may collect the post-consensus
-predictions that it consumes; a party-local readout needs no global collection.
+TA-DVFG studies collaboration among independently trained predictors over aligned targets and heterogeneous private graph views. Rather than aligning hidden representations, a validation-assisted selector learns sparse communication links over which parties exchange compatible class distributions at inference.
 
-The code provides no formal privacy guarantee. The strict label-location variant
-is an API-separation protocol: passive parties submit logits and receive logit
-gradients without directly receiving labels. Those gradients may reveal label
-information, so the boundary is neither cryptographic nor differential-private.
+![TA-DVFG method overview](docs/assets/method_overview.png)
 
-## Repository map
+## Results
 
-| Path | Contents |
-|---|---|
-| `core/ta_dvfg_hgb_reliability.py` (package) | Preserved HGB engine: parties, caches, consensus, topology, readouts, communication |
-| `models/` | MovieLens party predictor implementations |
-| `experiments/` | HGB, MovieLens, nested scaling, K sensitivity, alignment and analysis runners |
-| `analysis/` | Stable entry points for provenance and mechanism audits |
-| `configs/` | Machine-readable audited experiment manifests |
-| `metadata/` | Tracked paper values and headline configuration audits |
-| `results/`, `outputs/` | Local ignored raw results, summaries and large caches |
-| `tests/` | Deterministic unit, regression and smoke tests |
-| `scripts/` | Coverage, value verification, cached regeneration and package building |
-| `environment/` | Recorded experiment-system and package-version evidence |
-| `docs/` | Inventory, supplement map, crosswalk, provenance and cleanup report |
-| `paper/source/` | Canonical protected main paper, supplement and checklist |
+Controlled HGB Hard settings (15 parties; mean ± sample SD over five seeds):
 
-## Install
+| Method | ACM accuracy (%) | DBLP accuracy (%) |
+|---|---:|---:|
+| Global Top-k (centralized) | 85.50 ± 2.78 | 90.57 ± 1.04 |
+| Full Mesh | 75.52 ± 5.04 | 88.01 ± 1.45 |
+| Adaptive Pairwise | 76.41 ± 4.57 | 87.91 ± 1.34 |
+| TA-DVFG | 85.54 ± 2.91 | 90.25 ± 1.14 |
 
-Python 3.14 was used for the reported experiments. A clean CPU environment can
-be prepared with:
+These are the original active-readout benchmark results, not a ranking of all deployment policies. TA-DVFG uses about five of 105 possible peer links. On MovieLens-1M with five heterogeneous predictors, it obtains ROC-AUC 0.7516 with 3.20M logical inference scalars, compared with 0.7497 and 10.00M for Full Mesh. The predictive margin is small.
+
+The extended comparison also identifies boundaries: direct subset aggregation is a strong active-only alternative, and recipient-specific mixtures and centralized broadcast can outperform TA-DVFG on local or joint objectives. See [all nine methods at a common capacity](artifacts/published/README.md#extended-deployment-comparison). The method is not claimed to be universally optimal.
+
+## Getting started
+
+Run from the repository root in a Python environment with PyTorch and PyTorch Geometric installed for your platform.
 
 ```bash
 python -m venv .venv
+# Activate the environment for your operating system.
 python -m pip install -r requirements.txt
+python -m pytest tests/unit -q
 ```
 
-The complete recorded package snapshot is in `environment/package_versions.txt`.
-HGB full reruns additionally require the PyTorch Geometric HGB datasets;
-MovieLens full reruns require the GroupLens MovieLens 1M files. Datasets are not
-redistributed here.
-
-## Quick validation
-
-No dataset or GPU is needed for the lightweight suite:
+To summarize the public seed-level evidence without PyTorch or downloading datasets:
 
 ```bash
-python -m pytest tests/unit tests/smoke -q
+python artifacts/published/summarize.py
 ```
 
-Run all lightweight checks and coverage/value audits with:
+See [REPRODUCE.md](REPRODUCE.md) for data prerequisites, experiment commands, and the distinction between published summaries, cache replay, and full training.
 
-```bash
-python scripts/verify_supplement_coverage.py
-python scripts/verify_reported_values.py
-```
+## Repository
 
-## Reproduction entry points
-
-| Supplement area | Entry point |
+| Path | Purpose |
 |---|---|
-| HGB cached core and comparisons | `experiments/run_cached_core.py`, `experiments/experiment_plan.py` |
-| Same-state peer exchange | `analysis/mechanisms/run_peer_exchange_audit.py` |
-| Topology/Test@BestVal provenance | `analysis/provenance/run_topology_provenance.py`, `run_testatbestval_replay.py` |
-| Deployment objectives | `experiments/deployment_objective_analysis.py` |
-| Nested weak-party scaling | `experiments/run_nested_weak_scaling.py` |
-| MovieLens | `experiments/movielens/run_movielens_tadvfg.py` |
-| Latent-alignment reference | `experiments/alignment_references.py` |
-| K-hop sensitivity | `experiments/run_k_sensitivity.py` |
-| Statistics, HGB tables and figures | `experiments/statistical_tests.py`, `experiments/final_analysis.py` |
+| [main experiment/](main%20experiment/) and [models/](models/) | Core topology learner and local predictors |
+| [experiments/](experiments/) and [configs/](configs/) | Benchmark runners and configurations |
+| [artifacts/published/](artifacts/published/) | Public tables, selected seed-level results, and a standard-library summarizer |
+| [analysis/](analysis/), [scripts/](scripts/), [tests/](tests/) | Analysis, verification, and tests |
+| [paper/source/](paper/source/) | Historical tracked paper source; not the authoritative final author manuscript |
 
-Exact code/output mappings and coverage statuses are in
-`docs/SUPPLEMENT_TO_CODE_MAP.md` and `docs/RESULT_PROVENANCE.md`.
+**Scope.** Topology selection uses a central validation evaluator; sparse peer exchange does not require hidden-state alignment. Active readout may collect predictions. The strict label-location variant does not provide formal confidentiality, and prediction messages may leak information. No live-network performance is claimed from logical payload counts.
 
-## Regenerate from existing outputs
+## Citation
 
-These commands do not train local predictors:
+If you use this work, please cite:
 
-```bash
-python experiments/final_analysis.py --results-root results --output-dir artifacts/regenerated/hgb
-python experiments/deployment_objective_analysis.py --input-root results/deployment_objective_runs --output-dir artifacts/regenerated/deployment
-python experiments/movielens/extended_movielens_suite.py --output-dir outputs/movielens_leakage_safe_20260705
+```bibtex
+@inproceedings{liang2027tadvfg,
+  title     = {Collaboration without Representation Alignment:
+               Sparse Prediction Topology Learning for Vertical Graph Views},
+  author    = {Liang, Yin-Kuan and Gao, Yan and Long, Yang},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027},
+  note      = {Accepted; proceedings metadata pending}
+}
 ```
 
-Generated HGB tables/figures go to the selected `--output-dir`. MovieLens derived
-files are written beside the existing leakage-safe raw output. Protected paper
-figures are never overwritten by the cleanup workflow.
-
-## Build the AAAI code package
-
-```bash
-python scripts/build_reproducibility_package.py
-```
-
-The build writes
-`dist/aaai27_all_experiments_code/TA-DVFG_AAAI27_All_Experiments_Code.zip`
-together with `MANIFEST.txt` and `SHA256SUMS.txt`. The builder excludes datasets, large caches,
-credentials, local paths, paper drafts, histories, logs and generated Python
-caches, then runs the supplement coverage audit against the staged package.
-
-See `REPRODUCE.md` for no-rerun, lightweight and full-experiment levels,
-prerequisites, expected locations and runtime boundaries.
-
-## Hardware and software
-
-The reported runs used Windows 11, an Intel i7-12700H with 31.64 GiB RAM, and a
-CPU-only PyTorch 2.12.1 build. Although the host contained an RTX 4060 Laptop GPU
-and CUDA 12.6 toolkit, CUDA was unavailable to that PyTorch build. Exact recorded
-details are in `environment/`.
-
-## Citation and license
-
-Citation metadata is provided in `CITATION.cff`. The manuscript is currently an
-anonymous submission. No repository license was present in the source history;
-users must treat the code as all-rights-reserved until the authors choose and add
-an explicit license.
+A public preprint identifier and final proceedings citation will be added when available. The repository is publicly readable; an explicit software license has not yet been selected by the authors. Dataset terms apply separately.

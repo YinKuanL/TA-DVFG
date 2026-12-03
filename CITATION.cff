@@ -1,16 +1,26 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the accompanying paper."
-title: "TA-DVFG: Collaboration without Representation Alignment"
+title: "TA-DVFG: Sparse Prediction Topology Learning"
 type: software
 authors:
-  - name: "Anonymous Submission"
+  - family-names: Liang
+    given-names: Yin-Kuan
+  - family-names: Gao
+    given-names: Yan
+  - family-names: Long
+    given-names: Yang
 repository-code: "https://github.com/YinKuanL/TA-DVFG"
-version: "AAAI-27 submission"
-date-released: 2026-07-14
 preferred-citation:
   type: conference-paper
   title: "Collaboration without Representation Alignment: Sparse Prediction Topology Learning for Vertical Graph Views"
   authors:
-    - name: "Anonymous Submission"
-  year: 2026
-
+    - family-names: Liang
+      given-names: Yin-Kuan
+    - family-names: Gao
+      given-names: Yan
+    - family-names: Long
+      given-names: Yang
+  conference:
+    name: "AAAI Conference on Artificial Intelligence"
+  year: 2027
+  notes: "Accepted; final proceedings metadata pending."

@@ -1,14 +1,70 @@
 {
-  "schema_version": 1,
-  "scope": "MovieLens 1M",
+  "schema_version": 2,
+  "scope": "MovieLens 1M; recovered published run settings",
   "source": "experiments/movielens/run_movielens_tadvfg.py",
-  "seeds": [42, 43, 44, 45, 46],
-  "target": {"unit": "observed rating row", "positive": "rating >= 4", "negative": "rating in 1..3", "negative_sampling": false},
-  "order": ["timestamp", "user_id", "movie_id"],
-  "split": {"train": 0.7, "validation": 0.1, "test": 0.2, "mode": "chronological"},
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "target": {
+    "unit": "observed rating row",
+    "positive": "rating >= 4",
+    "negative": "rating in 1..3",
+    "negative_sampling": false
+  },
+  "order": [
+    "timestamp",
+    "user_id",
+    "movie_id"
+  ],
+  "split": {
+    "train": 0.7,
+    "validation": 0.1,
+    "test": 0.2,
+    "mode": "chronological"
+  },
   "fit_statistics_on": "train only",
-  "selector": {"B": 15, "m": 5, "tau": 0.0},
-  "consensus": {"K": 1, "eta": 0.85},
-  "metrics": ["ROC-AUC", "accuracy", "F1", "NDCG@10", "communication_scalars"]
+  "settings": {
+    "five": {
+      "num_parties": 5,
+      "B": 6,
+      "m": 2,
+      "k": 2
+    },
+    "main": {
+      "num_parties": 15,
+      "B": 15,
+      "m": 5,
+      "k": 5
+    },
+    "hard": {
+      "num_parties": 15,
+      "B": 15,
+      "m": 5,
+      "k": 5
+    }
+  },
+  "selector": {
+    "tau": 0,
+    "max_degree": 2,
+    "validation_metric": "accuracy",
+    "refreshes": 1,
+    "cached_final_states": 1
+  },
+  "consensus": {
+    "K": 1,
+    "eta": 0.85
+  },
+  "local_epochs": 8,
+  "metrics": [
+    "ROC-AUC",
+    "accuracy",
+    "F1",
+    "NDCG@10",
+    "communication_scalars"
+  ],
+  "primary_test_metric": "ROC-AUC"
 }
-
