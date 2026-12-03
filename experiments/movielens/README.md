@@ -1,115 +1,34 @@
-# MovieLens TA-DVFG Experiment
+# MovieLens-1M
 
-This adds MovieLens 1M as a real-world cached-prediction experiment. It does
-not modify the ACM/DBLP/IMDB experiments or the core TA-DVFG algorithm.
+The MovieLens experiment studies a constructed heterogeneous prediction interface on observed rating rows, not a naturally occurring multi-organization federation. Five predictors use interaction, user profile, temporal/popularity, movie metadata and genre-similarity views. The controlled 15-party Main/Hard variants add weak predictors.
 
 ## Protocol
 
-- Dataset: MovieLens 1M `ratings.dat`, `users.dat`, `movies.dat`.
-- Split: chronological 70% train, 10% validation, 20% test over interactions.
-- Label: `1` when `rating >= 4`, otherwise `0`.
-- Alignment: all parties predict the same validation and test user-movie pairs.
-- Cross-party data: only `[num_pairs, 2]` prediction probabilities enter
-  topology selection and consensus. Hidden embeddings are never exchanged.
-- Seeds: `42,43,44,45,46`.
-- NDCG@10: ranks the observed test candidate interactions per user using the
-  positive-class score. This is reported separately from binary classification.
+- Download [MovieLens 1M](https://grouplens.org/datasets/movielens/1m/) under its original terms.
+- Sort by timestamp, user ID and movie ID; split chronologically 70/10/20.
+- Positive label: rating >=4. No negative sampling.
+- Train-only preprocessing and fitting; validation accuracy for reliability and topology selection; test ROC-AUC.
+- Seeds 42–46. Eight local epochs, one final cached prediction state and one adaptive topology refresh.
 
-## Parties
+| Setting | Parties | Edge budget | Minimum links | Effective top-k |
+|---|---:|---:|---:|---:|
+| Five | 5 | 6 | 2 | 2 |
+| Main / Hard | 15 | 15 | 5 | 5 |
 
-| Party | Model | Hidden dim | Private view |
-|---|---|---:|---|
-| P1 | matrix factorization | 64 | rating interactions |
-| P2 | profile MLP + movie ID embedding | 32 | age, gender, occupation |
-| P3 | movie metadata MLP + user ID embedding | 128 | genres, release year |
-| P4 | genre-KNN smoothed MLP | 48 | semantic/genre KNN graph |
-| P5 | popularity/temporal MLP | 16 | train-only popularity, activity, rating history, timestamp |
+All use degree cap 2, gain threshold 0, one consensus step and self-weight 0.85.
 
-The 15-party `main` and `hard` settings add degraded but nontrivial variants of
-these real views. `main` uses 6 useful and 9 weak/noisy parties; `hard` uses 3
-useful and 12 weak/noisy parties. Party order is shuffled per seed for those
-settings.
+## Run
 
-## Commands
+See the explicit commands in [REPRODUCE.md](../../REPRODUCE.md#movielens-1m) and [the recovered configuration](../../configs/movielens/defaults.json). The synthetic smoke option can exercise the runner without downloading data.
 
-From the repository root, use the base Python with the venv packages if the
-`.venv` launcher has Unicode-path issues:
-
-```powershell
-$env:PYTHONPATH=(Resolve-Path '.venv\Lib\site-packages').Path
-$PY='C:\Users\Yin Kuan\AppData\Local\Programs\Python\Python314\python.exe'
+```bash
+python experiments/movielens/run_movielens_tadvfg.py --synthetic-smoke --seeds 42 --local-epochs 2 --output-dir outputs/movielens_smoke
 ```
 
-Download and prepare MovieLens 1M:
+The runner writes seed-level metrics, party performance, summary CSVs and topology JSON to the specified output directory. No data or trained prediction caches are included here.
 
-```powershell
-& $PY experiments\movielens\prepare_movielens.py --data-dir data\movielens
-```
+## Published results
 
-Small smoke test without downloading data:
+[Five-party seed AUC/payload](../../artifacts/published/movielens5_seeds.csv) · [15-party corrections](../../artifacts/published/movielens15_corrections.csv)
 
-```powershell
-& $PY experiments\movielens\run_movielens_tadvfg.py `
-  --synthetic-smoke --seeds 42 --local-epochs 2 `
-  --output-dir outputs\movielens_smoke
-```
-
-Five-party MovieLens run:
-
-```powershell
-& $PY experiments\movielens\run_movielens_tadvfg.py `
-  --data-dir data\movielens\ml-1m `
-  --output-dir outputs\movielens `
-  --seeds 42,43,44,45,46 `
-  --num-parties 5 --setting five --local-epochs 8
-```
-
-15-party Main:
-
-```powershell
-& $PY experiments\movielens\run_movielens_tadvfg.py `
-  --data-dir data\movielens\ml-1m `
-  --output-dir outputs\movielens_main15 `
-  --seeds 42,43,44,45,46 `
-  --setting main --local-epochs 8
-```
-
-15-party Hard:
-
-```powershell
-& $PY experiments\movielens\run_movielens_tadvfg.py `
-  --data-dir data\movielens\ml-1m `
-  --output-dir outputs\movielens_hard15 `
-  --seeds 42,43,44,45,46 `
-  --setting hard --local-epochs 8
-```
-
-Generate figures:
-
-```powershell
-& $PY experiments\movielens\plot_movielens_results.py --output-dir outputs\movielens
-```
-
-## Outputs
-
-- `movielens_party_performance.csv`
-- `movielens_tadvfg_per_seed.csv`
-- `movielens_tadvfg_summary.csv`
-- `movielens_selected_topologies.json`
-- `movielens_accuracy_auc_bar.png`
-- `movielens_comm_tradeoff.png`
-- `movielens_topology_example.png`
-- `movielens_party_reliability.png`
-
-## Validation Notes
-
-- The split is chronological, so future interactions are not included in train.
-- Popularity and user/movie historical features are computed from train rows
-  only.
-- Every party receives the same aligned validation and test pair IDs.
-- TA-DVFG selection uses validation labels only; test labels are used only for
-  final reporting.
-- Sparse matched baselines use `--matched-edge-count`; for 15 parties the
-  default is raised to 5. Full mesh has `N*(N-1)/2` edges, so 15 parties have
-  105 edges.
-
+These results distinguish logical inference payload from measured network traffic. See the public evidence README for the statistical and deployment limitations.

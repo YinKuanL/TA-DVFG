@@ -6,9 +6,10 @@ Run from the repository root. Distinguish verification of published numbers from
 
 ```bash
 python artifacts/published/summarize.py
+python artifacts/published/full_grid/verify.py
 ```
 
-The compact public exports cover original summary tables, a complete 45-block slice of the extended deployment comparison, five-party MovieLens seed results, and corrected MovieLens-15 baseline cells. The script recalculates descriptive statistics and selected paired t intervals; it is not an independent rerun of model training or topology selection. See [data dictionary and protocol](artifacts/published/README.md).
+The compact public exports cover original summary tables, all 3,600 extended deployment configurations (with a convenient 45-block slice), five-party MovieLens seed results, and corrected MovieLens-15 baseline cells. The scripts recalculate descriptive statistics, check payload and degree constraints and optionally export the full paired statistics. They are not independent reruns of model training or topology selection. See [data dictionary and protocol](artifacts/published/README.md).
 
 ## 2. Local algorithm checks
 
@@ -50,6 +51,10 @@ The runner derives the effective top-k from the matched edge count. The [configu
 ### Additional analysis
 
 See [analysis/](analysis/), [experiments/](experiments/), and the historical [provenance map](docs/RESULT_PROVENANCE.md). Many cache-replay and package scripts require original ignored results/outputs and archived prediction trajectories that are not in this checkout. The historical environment snapshot is in [environment/](environment/); it is not an exact environment record for every experiment. The final extended comparison used Python 3.12/NumPy on CPU with frozen predictions; historical selector timing was recorded as CUDA, without complete device/version metadata.
+
+### Extended deployment replay
+
+See [analysis/extended_deployment/](analysis/extended_deployment/). The original runner, report generator, protocol and validation-lock manifest are public. To replay the original selection, restore the original archived prediction caches and September artifacts in their recorded relative paths, as well as the archived validation plans when rebuilding reports. Those inputs are not redistributed here. A fresh clone cannot execute the full replay without them. The public full-grid evidence checks do not require these inputs.
 
 ## Integrity and scope
 

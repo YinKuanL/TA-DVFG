@@ -1,19 +1,21 @@
 # Published experimental evidence
 
-These files are compact public exports of the research results. They are not a substitute for training data or frozen prediction caches.
+The public evidence includes the full extended-deployment grid and compact historical exports. These are aggregate experimental results, not training data or frozen prediction caches.
 
 | File | Scope |
 |---|---|
 | [hgb_main_results.csv](hgb_main_results.csv) | Original six-setting active-readout HGB comparison, mean and sample SD (%) |
 | [joint_deployment_results.csv](joint_deployment_results.csv) | Historical strict-label joint/active comparison; peer, readout and control separated |
 | [k_sensitivity_summary.csv](k_sensitivity_summary.csv) | Historical consensus-depth sensitivity |
+| [full_grid/acm_seeds.csv](full_grid/acm_seeds.csv), [full_grid/dblp_seeds.csv](full_grid/dblp_seeds.csv) | All 3,600 configurations, selected scalar and accuracy fields, no individual target predictions |
+| [full_grid/matched_payload_summary.csv](full_grid/matched_payload_summary.csv) | All 720 method/setting/budget summaries; original export, byte-identical |
 | [deployment_ceiling45.csv](deployment_ceiling45.csv) | All nine policies, both protocols, both objectives, five seeds, common 45-block ceiling |
 | [movielens5_seeds.csv](movielens5_seeds.csv) | Five-party ROC-AUC and logical inference payload, five methods and five seeds |
 | [movielens15_corrections.csv](movielens15_corrections.csv) | Three corrected baseline cells with archived seed AUCs |
 
 ## Extended deployment comparison
 
-ACM Hard and DBLP Hard, 15 parties including three useful predictors, frozen strict-label trajectories, seeds 42–46. The full study used ceilings 0, 8, 12, 16, 20, 24, 28, 32, 40 and 45. This compact export contains the complete 45-block slice (360 configurations). All policies select their own checkpoint using a validation half separate from the topology/reliability half. Selection is locked before test evaluation. No predictors were retrained.
+ACM Hard and DBLP Hard, 15 parties including three useful predictors, frozen strict-label trajectories, seeds 42–46. The full study used ceilings 0, 8, 12, 16, 20, 24, 28, 32, 40 and 45. The full grid CSVs cover all 3,600 configurations. The compact 45-block slice (360 configurations) is retained for convenience. All policies select their own checkpoint using a validation half separate from the topology/reliability half. Selection is locked before test evaluation. No predictors were retrained.
 
 Protocol A allows unrestricted coordinator access; Protocol B requires the union of direct inference links (including collection and delivery) to satisfy a 15-edge, degree-three limit. The coordinator is party 0; its star can reach at most three other parties. Routed systems are not evaluated. One logical block contains 9,075 (ACM) or 16,228 (DBLP) scalars over the full target universe; coordinator-local consumption counts as logical payload but not physical traffic. These are ceilings, not equal achieved costs.
 
@@ -60,4 +62,13 @@ Run from the repository root:
 python artifacts/published/summarize.py
 ```
 
-The script recomputes means, sample SDs and selected paired t intervals using only Python's standard library. It does not regenerate predictions, verify the missing validation plans, or rerun the topology learner. The larger 3,600-configuration result ledger, full grid, and raw replay inputs are not included in this compact public export. See the [reproduction guide](../../REPRODUCE.md).
+The compact script recomputes means, sample SDs and selected paired t intervals.
+
+For the full grid, run:
+
+```bash
+python artifacts/published/full_grid/verify.py
+python artifacts/published/full_grid/verify.py --output-dir artifacts/regenerated/extended
+```
+
+The full-grid verifier checks the 3,600 unique keys, payload decomposition, ceiling compliance, Protocol B link/degree limits, and the published summary means and sample SDs for included metrics. The optional output computes all paired comparisons for the six original metrics (17,280 comparisons), including exact signed-rank p-values and exploratory 95% paired t intervals. These checks do not rerun model training or selection. The original [selector, protocol and lock manifest](../../analysis/extended_deployment/) are supplied for inspection; the underlying caches and ten validation plan files are not included. See the [reproduction guide](../../REPRODUCE.md).

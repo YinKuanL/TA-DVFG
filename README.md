@@ -41,6 +41,7 @@ To summarize the public seed-level evidence without PyTorch or downloading datas
 
 ```bash
 python artifacts/published/summarize.py
+python artifacts/published/full_grid/verify.py
 ```
 
 See [REPRODUCE.md](REPRODUCE.md) for data prerequisites, experiment commands, and the distinction between published summaries, cache replay, and full training.
@@ -51,7 +52,7 @@ See [REPRODUCE.md](REPRODUCE.md) for data prerequisites, experiment commands, an
 |---|---|
 | [main experiment/](main%20experiment/) and [models/](models/) | Core topology learner and local predictors |
 | [experiments/](experiments/) and [configs/](configs/) | Benchmark runners and configurations |
-| [artifacts/published/](artifacts/published/) | Public tables, selected seed-level results, and a standard-library summarizer |
+| [artifacts/published/](artifacts/published/) | Public tables, full extended-deployment grid, and dependency-free checks |
 | [analysis/](analysis/), [scripts/](scripts/), [tests/](tests/) | Analysis, verification, and tests |
 | [paper/source/](paper/source/) | Historical tracked paper source; not the authoritative final author manuscript |
 
