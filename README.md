@@ -54,7 +54,7 @@ See [REPRODUCE.md](REPRODUCE.md) for data prerequisites, experiment commands, an
 | [experiments/](experiments/) and [configs/](configs/) | Benchmark runners and configurations |
 | [artifacts/published/](artifacts/published/) | Public tables, full extended-deployment grid, and dependency-free checks |
 | [analysis/](analysis/), [scripts/](scripts/), [tests/](tests/) | Analysis, verification, and tests |
-| [paper/source/](paper/source/) | Historical tracked paper source; not the authoritative final author manuscript |
+| [docs/](docs/) and [environment/](environment/) | Method crosswalk, provenance, and environment records |
 
 **Scope.** Topology selection uses a central validation evaluator; sparse peer exchange does not require hidden-state alignment. Active readout may collect predictions. The strict label-location variant does not provide formal confidentiality, and prediction messages may leak information. No live-network performance is claimed from logical payload counts.
 

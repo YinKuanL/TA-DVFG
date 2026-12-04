@@ -72,3 +72,7 @@ python artifacts/published/full_grid/verify.py --output-dir artifacts/regenerate
 ```
 
 The full-grid verifier checks the 3,600 unique keys, payload decomposition, ceiling compliance, Protocol B link/degree limits, and the published summary means and sample SDs for included metrics. The optional output computes all paired comparisons for the six original metrics (17,280 comparisons), including exact signed-rank p-values and exploratory 95% paired t intervals. These checks do not rerun model training or selection. The original [selector, protocol and lock manifest](../../analysis/extended_deployment/) are supplied for inspection; the underlying caches and ten validation plan files are not included. See the [reproduction guide](../../REPRODUCE.md).
+
+## Historical figures
+
+[Historical benchmark figures](historical_figures/) are retained byte-for-byte for transparency. They are not necessarily the final camera-ready artwork; use the numerical tables and the final manuscript for corrected values and definitive captions.

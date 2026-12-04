@@ -1,7 +1,6 @@
 # Result Provenance
 
-This map records the current evidence chain. Paper values are authoritative and
-are not copied back into raw result files. Paths under ignored `results/` and
+This map records the historical benchmark evidence chain. Its original paper labels and archived paths are retained for provenance, not as a claim that all inputs are included in this checkout. For the extended deployment comparison and corrected MovieLens results, see [public evidence](../artifacts/published/README.md). Paper values are not copied back into raw result files. Paths under ignored `results/` and
 `outputs/` are source evidence for package construction, not Git-tracked claims.
 
 ## Main paper
@@ -11,9 +10,9 @@ are not copied back into raw result files. Paths under ignored `results/` and
 | Table `tab:hgb-main` | HGB engine + `experiment_plan.py::reviewer_safe_jobs`; headline audited defaults | `results/reviewer_safe_shuffled/**/metrics.csv`, `main experiment/core/*/*.csv` | `experiments/final_analysis.py`; `results/final_analysis/tables/paper_main_*.csv` | paper table in `main.tex` | 42--46; Test@BestVal and Macro-F1; exact values parsed by verifier | `python scripts/verify_reported_values.py` |
 | Table `tab:active-only-boundary` | mechanism replay / default configs | `outputs/round2_closure/task3/task3_per_seed.csv`, task4 CSV | task3/task4 reports | paper table | 42--46; active accuracy, communication | reported-value verifier |
 | Table `tab:movielens-main` | MovieLens leakage-safe configs | `outputs/movielens_final_package_leakage_safe_20260705/raw_results/*.csv` | `extended_movielens_suite.py`, `aggregate_15party.py` | paper table | 42--46; ROC-AUC and scalars communicated | reported-value verifier |
-| Figure `fig:movielens-evidence` | same | same raw MovieLens CSV | `extended_movielens_suite.py` | `paper/source/figures/movielens_pareto_auc_communication.png`, `movielens_party_val_test_auc.png` | paired seed AUC/communication and party val/test AUC | regenerate to staging and hash/semantic check |
+| Figure `fig:movielens-evidence` | same | same raw MovieLens CSV | `extended_movielens_suite.py` | `artifacts/published/historical_figures/movielens_pareto_auc_communication.png`, `movielens_party_val_test_auc.png` | paired seed AUC/communication and party val/test AUC | regenerate to staging and hash/semantic check |
 | Figure `fig:mechanism-deployment` | deployment objective + mechanism evidence | `results/deployment_objective_runs/**/metrics.csv`, mechanism task CSV | `deployment_objective_analysis.py`, `final_analysis.py` | `topology_objective_ablation.pdf`, `deployment_tradeoff.png` | 42--46; active/local objective tradeoff | regenerate to staging and compare values |
-| Figure `fig:overview` | unknown | missing | unknown | `paper/source/figures/method_overview.png` | not numerical | **missing at inventory time** |
+| Figure `fig:overview` | unknown | missing | unknown | `docs/assets/method_overview.png` | not numerical | Original overview now available in the public checkout |
 
 ## Supplement tables and figures
 

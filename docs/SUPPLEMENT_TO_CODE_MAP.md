@@ -1,8 +1,6 @@
 # Supplement-to-Code Coverage Map
 
-Source of truth: `paper/source/supplementary.tex` as present in the worktree on
-2026-07-14. Status values are **complete**, **partial**, or **missing**. Historical
-raw values and paper sources are never rewritten by this cleanup.
+Historical coverage audit of the supplementary manuscript as of 2026-07-14. Status values describe the original research workspace and package, not availability of every input in this public checkout. For the current public evidence and replay boundaries, see [the reproduction guide](../REPRODUCE.md) and [published results](../artifacts/published/README.md).
 
 ## A. Core method
 

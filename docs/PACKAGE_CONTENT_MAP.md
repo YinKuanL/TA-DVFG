@@ -1,6 +1,6 @@
 # Minimal package content map
 
-This map describes the anonymous, dataset-free AAAI reproducibility package.
+This map describes the historical anonymous, dataset-free AAAI reproducibility package, not the contents or validation status of the current public Git checkout.
 The package supports integrity checks and regeneration from bundled small
 CSV/JSON evidence. It is not a claim that every full experiment can be rerun
 without separately obtained public datasets and excluded prediction caches.
